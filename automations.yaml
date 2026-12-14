@@ -1,0 +1,26 @@
+# Push every new Moscow story to your phone
+- alias: "News: notify on new item"
+  trigger:
+    - platform: event
+      event_type: feedreader
+      event_data:
+        feed_url: https://gnevilkoko.github.io/cis-news-today/moskva.xml
+  action:
+    - service: notify.notify
+      data:
+        title: "{{ trigger.event.data.title }}"
+        message: "{{ trigger.event.data.link }}"
+
+# Read the top 3 headlines aloud at 8:00 (needs the REST sensor from README)
+- alias: "News: morning briefing"
+  trigger:
+    - platform: time
+      at: "08:00:00"
+  action:
+    - service: tts.speak
+      target:
+        entity_id: tts.google_translate_ru_ru
+      data:
+        media_player_entity_id: media_player.kitchen
+        message: >
+          Главные новости. {% for a in state_attr('sensor.moscow_top_news', 'items')[:3] %}{{ a.headline }}. {% endfor %}
